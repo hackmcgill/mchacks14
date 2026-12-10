@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { Link } from "gatsby"
 import HomeLogo from "../../assets/images/logos/mchacks14-logo.svg"
 
-import Container, { MenuOverlay } from "./Container"
+import Container, { MenuOverlay, Hangers } from "./Container"
 import IconContainer from "./IconContainer"
 import NavLink from "./NavLink"
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons"
@@ -20,6 +20,7 @@ const Nav = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [amber, setAmber] = useState(false)
+  const [hanging, setHanging] = useState(false)
   const navRef = useRef(null)
   const originalBodyOverflow = useRef(null)
 
@@ -33,7 +34,11 @@ const Nav = ({
       const start = amberStartRef?.current
       const end = amberEndRef?.current
       const nav = navRef.current
-      if (!start || !end || !nav) return setAmber(false)
+      if (!start || !end || !nav) {
+        setAmber(false)
+        setHanging(false)
+        return
+      }
 
       const navRect = nav.getBoundingClientRect()
       // Point on screen at which a section counts as being "behind" the nav.
@@ -41,6 +46,7 @@ const Nav = ({
       const startTop = start.getBoundingClientRect().top
       const endTop = end.getBoundingClientRect().top
       setAmber(startTop <= navLine && endTop > navLine)
+      setHanging(endTop <= navLine)
     }
 
     const onScroll = () => {
@@ -122,11 +128,16 @@ const Nav = ({
       {isMenuOpen ? (
         <MenuOverlay aria-hidden="true" onClick={() => setIsMenuOpen(false)} />
       ) : null}
+      <Hangers aria-hidden="true" $hanging={hanging}>
+        <span />
+        <span />
+      </Hangers>
       <Container
         ref={navRef}
         $menuOpen={isMenuOpen}
         $scrolled={scrolled}
         $amber={amber}
+        $hanging={hanging}
       >
         <span className="Nav__left_group">
           <span className="Nav__mchacks_logo">

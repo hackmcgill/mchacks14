@@ -8,6 +8,55 @@ export const MenuOverlay = styled.div`
   background: rgb(0 0 0 / 0.35);
 `
 
+const NAV_TOP = "34px"
+const HANG_EASE = "cubic-bezier(0.33, 1, 0.68, 1)"
+
+export const Hangers = styled.div`
+  position: fixed;
+  top: 0;
+  left: 40px;
+  right: 40px;
+  max-width: 2550px;
+  margin: 0 auto;
+  height: ${NAV_TOP};
+  z-index: 200;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: #000;
+    transform-origin: top;
+    transform: scaleY(${(props) => (props.$hanging ? 1 : 0)});
+    transition: transform 0.45s ${HANG_EASE};
+  }
+
+  span:first-child {
+    left: 84px;
+  }
+
+  span:last-child {
+    right: 84px;
+  }
+
+  @media only screen and (max-width: ${styleVars.smUp}) {
+    left: 20px;
+    right: 20px;
+  }
+
+  @media only screen and (max-width: ${styleVars.xsUp}) {
+    span:first-child {
+      left: 40px;
+    }
+
+    span:last-child {
+      right: 40px;
+    }
+  }
+`
+
 export const Container = styled.nav`
   z-index: 200;
   height: 7.2rem;
@@ -21,9 +70,13 @@ export const Container = styled.nav`
   --nav-fg-hover: ${(props) =>
     props.$amber ? styleVars.m14Grey900 : styleVars.m14GlowAmber200};
   background-color: var(--nav-bg);
-  transition: background-color 0.3s ease-in-out;
+  box-shadow: inset 0 0 0 4px
+    ${(props) => (props.$hanging ? "#000" : "rgb(0 0 0 / 0)")};
+  transition:
+    background-color 0.3s ease-in-out,
+    box-shadow 0.45s ${HANG_EASE};
   position: fixed;
-  top: 34px;
+  top: ${NAV_TOP};
   left: 40px;
   right: 40px;
   margin: 0 auto;
@@ -98,6 +151,7 @@ export const Container = styled.nav`
     overflow: hidden;
     transition:
       background-color 0.3s ease-in-out,
+      box-shadow 0.45s ${HANG_EASE},
       max-height 350ms ease-in-out,
       padding-bottom 350ms ease-in-out;
     align-items: flex-start;
