@@ -7,14 +7,14 @@ export const Container = styled.div`
   gap: 2.4rem;
 
   .icon {
-    color: ${styleVars.m14GlowAmber300};
-    transition: stroke 0.3s ease;
+    color: var(--nav-fg, ${styleVars.m14GlowAmber300});
+    transition: color 0.3s ease-in-out;
 
     &.active,
     &:focus,
     &:hover,
     &:active {
-      color: ${styleVars.m14GlowAmber200};
+      color: var(--nav-fg-hover, ${styleVars.m14GlowAmber200});
     }
   }
 `

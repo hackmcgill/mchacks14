@@ -51,7 +51,12 @@ const IndexPage = () => {
   return (
     <div>
       <SEO />
-      <Nav navItems={navItems} schedule={true} />
+      <Nav
+        navItems={navItems}
+        schedule={true}
+        amberStartRef={aboutRef}
+        amberEndRef={involvementRef}
+      />
       <Hero />
       <About scrollRef={aboutRef} />
       <Sponsor scrollRef={sponsorRef} />
