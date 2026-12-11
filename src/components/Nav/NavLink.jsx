@@ -7,15 +7,16 @@ export const NavLink = styled.a`
   font-weight: 400;
   width: fit-content;
   cursor: pointer;
-  color: ${styleVars.m14GlowAmber300};
+  color: var(--nav-fg, ${styleVars.m14GlowAmber300});
   text-decoration: none;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease-in-out;
 
   &.active,
   &:focus,
   &:hover,
   &:active {
-    color: ${styleVars.m14GlowAmber200};
+    color: var(--nav-fg-hover, ${styleVars.m14GlowAmber200});
+    transition-duration: 0.3s;
   }
 
   .home-link {
