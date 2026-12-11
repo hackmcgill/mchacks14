@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { Link } from "gatsby"
 import HomeLogo from "../../assets/images/logos/mchacks14-logo.svg"
 
-import Container, { MenuOverlay } from "./Container"
+import Container, { MenuOverlay, Hangers } from "./Container"
 import IconContainer from "./IconContainer"
 import NavLink from "./NavLink"
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons"
@@ -11,20 +11,57 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 
 import SocialMediaBar from "../SocialMedia/SocialMediaBar"
 
-const Nav = ({ navItems = [], docPage = false }) => {
+const Nav = ({
+  navItems = [],
+  docPage = false,
+  amberStartRef = null,
+  amberEndRef = null,
+}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [amber, setAmber] = useState(false)
+  const [hanging, setHanging] = useState(false)
+  const navRef = useRef(null)
   const originalBodyOverflow = useRef(null)
 
-  const handleScroll = () => {
-    setScrolled(window.pageYOffset > 20)
-  }
-
   useEffect(() => {
-    handleScroll()
-    document.addEventListener("scroll", handleScroll)
-    return () => document.removeEventListener("scroll", handleScroll)
-  }, [])
+    let rafId = null
+
+    const update = () => {
+      rafId = null
+      setScrolled(window.pageYOffset > 20)
+
+      const start = amberStartRef?.current
+      const end = amberEndRef?.current
+      const nav = navRef.current
+      if (!start || !end || !nav) {
+        setAmber(false)
+        setHanging(false)
+        return
+      }
+
+      const navRect = nav.getBoundingClientRect()
+      // Point on screen at which a section counts as being "behind" the nav.
+      const navLine = navRect.top + Math.min(navRect.height, 72) / 2
+      const startTop = start.getBoundingClientRect().top
+      const endTop = end.getBoundingClientRect().top
+      setAmber(startTop <= navLine && endTop > navLine)
+      setHanging(endTop <= navLine)
+    }
+
+    const onScroll = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(update)
+    }
+
+    update()
+    document.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      document.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [amberStartRef, amberEndRef])
 
   /*
   Locks the page’s background scrolling while the mobile menu is open and 
@@ -91,7 +128,17 @@ const Nav = ({ navItems = [], docPage = false }) => {
       {isMenuOpen ? (
         <MenuOverlay aria-hidden="true" onClick={() => setIsMenuOpen(false)} />
       ) : null}
-      <Container $menuOpen={isMenuOpen} $scrolled={scrolled}>
+      <Hangers aria-hidden="true" $hanging={hanging}>
+        <span />
+        <span />
+      </Hangers>
+      <Container
+        ref={navRef}
+        $menuOpen={isMenuOpen}
+        $scrolled={scrolled}
+        $amber={amber}
+        $hanging={hanging}
+      >
         <span className="Nav__left_group">
           <span className="Nav__mchacks_logo">
             <NavLink

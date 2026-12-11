@@ -8,15 +8,75 @@ export const MenuOverlay = styled.div`
   background: rgb(0 0 0 / 0.35);
 `
 
+const NAV_TOP = "34px"
+const HANG_EASE = "cubic-bezier(0.33, 1, 0.68, 1)"
+
+export const Hangers = styled.div`
+  position: fixed;
+  top: 0;
+  left: 40px;
+  right: 40px;
+  max-width: 2550px;
+  margin: 0 auto;
+  height: ${NAV_TOP};
+  z-index: 200;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: #000;
+    transform-origin: top;
+    transform: scaleY(${(props) => (props.$hanging ? 1 : 0)});
+    transition: transform 0.45s ${HANG_EASE};
+  }
+
+  span:first-child {
+    left: 84px;
+  }
+
+  span:last-child {
+    right: 84px;
+  }
+
+  @media only screen and (max-width: ${styleVars.smUp}) {
+    left: 20px;
+    right: 20px;
+  }
+
+  @media only screen and (max-width: ${styleVars.xsUp}) {
+    span:first-child {
+      left: 40px;
+    }
+
+    span:last-child {
+      right: 40px;
+    }
+  }
+`
+
 export const Container = styled.nav`
   z-index: 200;
   height: 7.2rem;
   max-width: 2550px;
   border-radius: 24px;
   padding: 0 2.4rem;
-  background-color: ${styleVars.m14Navy1000};
+  --nav-bg: ${(props) =>
+    props.$amber ? styleVars.m14GlowAmber300 : styleVars.m14Navy1000};
+  --nav-fg: ${(props) =>
+    props.$amber ? styleVars.m14Navy1000 : styleVars.m14GlowAmber300};
+  --nav-fg-hover: ${(props) =>
+    props.$amber ? styleVars.m14Grey900 : styleVars.m14GlowAmber200};
+  background-color: var(--nav-bg);
+  box-shadow: inset 0 0 0 4px
+    ${(props) => (props.$hanging ? "#000" : "rgb(0 0 0 / 0)")};
+  transition:
+    background-color 0.3s ease-in-out,
+    box-shadow 0.45s ${HANG_EASE};
   position: fixed;
-  top: 34px;
+  top: ${NAV_TOP};
   left: 40px;
   right: 40px;
   margin: 0 auto;
@@ -40,9 +100,12 @@ export const Container = styled.nav`
 
   .Nav__hamburger_menu {
     font-size: 2.4rem;
-    color: ${styleVars.m14GlowAmber300};
-    stroke: ${styleVars.m14Navy1000};
+    color: var(--nav-fg);
+    stroke: var(--nav-bg);
     stroke-width: 30px;
+    transition:
+      color 0.3s ease-in-out,
+      stroke 0.3s ease-in-out;
   }
 
   .Nav__hamburger_menu_button {
@@ -50,7 +113,7 @@ export const Container = styled.nav`
     border: 0;
     padding: 0;
     background: transparent;
-    color: ${styleVars.m14GlowAmber300};
+    color: var(--nav-fg);
     cursor: pointer;
   }
 
@@ -87,6 +150,8 @@ export const Container = styled.nav`
     padding-bottom: ${(props) => (props.$menuOpen ? "13.5rem" : "0")};
     overflow: hidden;
     transition:
+      background-color 0.3s ease-in-out,
+      box-shadow 0.45s ${HANG_EASE},
       max-height 350ms ease-in-out,
       padding-bottom 350ms ease-in-out;
     align-items: flex-start;
